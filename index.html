@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="理化特訓">
+    <meta name="theme-color" content="#2c3e50">
+    <title>AI理化特訓班 App</title>
+
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/2083/2083204.png">
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/2083/2083204.png">
+    <link rel="manifest" href="data:application/json;charset=utf-8,%7B%22name%22%3A%22%E7%90%86%E5%8C%96%E7%89%B9%E8%A8%93%E7%8F%AD%22%2C%22short_name%22%3A%22%E7%90%86%E5%8C%96%E7%89%B9%E8%A8%93%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23F5F7FA%22%2C%22theme_color%22%3A%22%232c3e50%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22https%3A%2F%2Fcdn-icons-png.flaticon.com%2F512%2F2083%2F2083204.png%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fpng%22%7D%5D%7D">
+
+    <script>MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] } };</script>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <style>
+        :root {
+            --primary: #2c3e50; --accent: #e74c3c; --success: #27ae60;
+            --light: #f4f7f6; --text: #333; --card-bg: #ffffff;
+            --warning: #c0392b; --stats-bg: #e8f4f8;
+            --ch1-color: #3498db; --ch2-color: #e67e22; --ch3-color: #9b59b6;
+        }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Microsoft JhengHei', sans-serif; 
+            background: var(--light); margin: 0; padding-bottom: calc(90px + env(safe-area-inset-bottom)); 
+            color: var(--text); line-height: 1.6; user-select: none;
+        }
+        
+        header {
+            background: var(--primary); color: white; text-align: center;
+            padding: calc(15px + env(safe-area-inset-top)) 15px 15px; font-size: 1.2em; font-weight: bold;
+            position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        nav { 
+            background: white; position: fixed; bottom: 0; width: 100%; 
+            display: flex; box-shadow: 0 -2px 10px rgba(0,0,0,0.1); z-index: 100;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+        nav button { 
+            flex: 1; background: none; border: none; padding: 12px 0; 
+            font-size: 0.9em; color: #7f8c8d; cursor: pointer; font-weight: bold; transition: 0.2s;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+        nav button.active-tab { color: var(--accent); border-top: 3px solid var(--accent); background: #fafafa;}
+        nav button span.icon { font-size: 1.4em; margin-bottom: 3px; }
+        
+        .container { padding: 15px; max-width: 800px; margin: 0 auto; }
+        .page { display: none; animation: fadeIn 0.3s; }
+        .active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .card { background: var(--card-bg); padding: 25px 20px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 20px; border-left: 5px solid var(--primary); }
+        
+        .stats-dashboard {
+            background: var(--stats-bg); border-radius: 10px; padding: 15px;
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center;
+            margin-bottom: 20px; border: 2px solid #3498db;
+        }
+        .stat-item { background: white; padding: 10px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .stat-value { font-size: 1.3em; font-weight: bold; color: var(--primary); margin-top: 5px; }
+        .stat-label { font-size: 0.8em; color: #7f8c8d; font-weight: bold; }
+
+        .category-tag { background: #3498db; color: white; padding: 4px 10px; border-radius: 20px; font-size: 0.85em; display: inline-block; margin-bottom: 10px; font-weight: bold;}
+        .chapter-tag { background: #9b59b6; color: white; padding: 4px 10px; border-radius: 5px; font-size: 0.85em; display: inline-block; margin-bottom: 10px; font-weight: bold;}
+        
+        .voice-btn {
+            background: #f1c40f; color: #333; border: none; padding: 12px 20px;
+            border-radius: 25px; cursor: pointer; font-weight: bold; display: inline-flex;
+            align-items: center; gap: 5px; margin-top: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); font-size: 1em;
+        }
+        .voice-btn:active { transform: scale(0.95); background: #f39c12; }
+
+        .quiz-option { 
+            display: flex; align-items: center; padding: 15px; border: 2px solid #bdc3c7; 
+            margin: 10px 0; cursor: pointer; border-radius: 8px; font-weight: bold; transition: 0.2s; background: #fafafa;
+        }
+        .quiz-option:active { background: #e0e0e0; }
+        .quiz-option.selected-correct { background: #e8f8f5; border-color: var(--success); color: var(--success); }
+        .quiz-option.selected-wrong { background: #fdedec; border-color: var(--warning); color: var(--warning); }
+        
+        .feedback { display: none; padding: 15px; margin-top: 15px; border-radius: 8px; line-height: 1.8; }
+        .correct-bg { background: #e8f8f5; border-left: 5px solid var(--success); }
+        .wrong-bg { background: #fdedec; border-left: 5px solid var(--warning); }
+
+        h2 { font-size: 1.4em; border-bottom: 2px solid #ddd; padding-bottom: 10px; margin-top: 0;}
+        h3 { margin-top: 0; padding-bottom: 5px; font-size: 1.2em;}
+        
+        .concept-box { background: #fff; border: 2px solid; padding: 20px; border-radius: 12px; margin-bottom: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); user-select: text;}
+        .concept-box.ch1 { border-color: var(--ch1-color); }
+        .concept-box.ch1 h3 { color: var(--ch1-color); border-bottom: 2px dashed var(--ch1-color);}
+        .concept-box.ch2 { border-color: var(--ch2-color); }
+        .concept-box.ch2 h3 { color: var(--ch2-color); border-bottom: 2px dashed var(--ch2-color);}
+        .concept-box.ch3 { border-color: var(--ch3-color); }
+        .concept-box.ch3 h3 { color: var(--ch3-color); border-bottom: 2px dashed var(--ch3-color);}
+        
+        .story-block { background: #f8f9fa; padding: 15px; border-radius: 8px; margin-top: 10px; border-left: 4px solid #f1c40f; }
+        .story-block ul { margin-top: 5px; padding-left: 20px;}
+        .story-block li { margin-bottom: 10px;}
+        .warning-block { background: #fff3cd; color: #856404; padding: 10px 15px; border-radius: 8px; margin-top: 10px; font-weight: bold; font-size: 0.9em;}
+        
+        .plain-annotation {
+            background: #fff8e1; border-left: 4px solid #ffc107; padding: 12px 15px;
+            margin: 15px 0; border-radius: 4px; font-size: 0.95em; color: #555; line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+<header>📚 理化弱點特訓 App</header>
+
+<div class="container">
+    
+    <div class="stats-dashboard">
+        <div class="stat-item">
+            <div class="stat-label">🔥 登入次數</div>
+            <div class="stat-value" id="stat-logins">0</div>
+        </div>
+        <div class="stat-item" style="grid-column: span 2;">
+            <div class="stat-label">📅 上次登入時間</div>
+            <div class="stat-value" id="stat-last-login" style="font-size: 1em; padding-top: 5px;">無紀錄</div>
+        </div>
+        <div class="stat-item" style="grid-column: span 3; display: flex; justify-content: space-between; align-items: center;">
+            <div class="stat-label">⏱️ 累積學習總時長</div>
+            <div class="stat-value" id="stat-time" style="color: var(--accent);">0 分 0 秒</div>
+        </div>
+    </div>
+
+    <div id="page-ch1" class="page active">
+        <h2 style="color: var(--ch1-color);">🧪 第1章：質量與數量</h2>
+        
+        <button class="voice-btn" onclick="playVoice('為您朗讀第一章的白話文重點：第一，質量守恆定律就像玩樂高，不管你怎麼拆掉重組，積木的總重量絕對不會變。如果秤起來變輕了，一定是有氣體飄到空氣中了！第二，莫耳就是化學界的「一打」，它代表一個固定的數量。所以一莫耳的氧氣跟一莫耳的氦氣，分子數量絕對一模一樣多！第三，化學反應式的係數，就像是做菜的食譜。計算的時候，一定要把公克換算成個數，也就是莫耳數，才能用食譜來計算喔！', this)" style="margin-bottom: 15px; width: 100%; justify-content: center;">
+            🔊 點我聽 AI 講第一章重點
+        </button>
+
+        <div class="concept-box ch1">
+            <h3>🧩 質量守恆定律：不管怎麼拆，重量都不變</h3>
+            <div class="story-block">
+                <strong>3個超直白例子：</strong>
+                <ul>
+                    <li><strong>例子1 (玩樂高)：</strong>你拿 100 塊積木做了一艘飛船，覺得無聊把它拆散，重新組裝成一輛車。積木總數還是 100 塊，放在體重計上秤，重量絕對一模一樣。</li>
+                    <li><strong>例子2 (融化的冰塊)：</strong>把冰塊放在「蓋緊的保鮮盒」裡秤重是 100克。冰塊融化成水後再秤，保證還是 100克！這就是質量守恆。</li>
+                    <li><strong>例子3 (烤肉變輕了？)：</strong>你拿一片 100克的肉去烤，烤完剩 80克，難道質量不見了？不是！是因為有 20克的「水分跟油煙」飄到空氣中了。如果把煙抓回來一起秤，一樣是 100克！</li>
+                </ul>
+            </div>
+            <div class="warning-block">
+                ⚠️ 破關秘訣：考試說「質量變輕」，永遠是因為有氣體飄走了。質量絕對是守恆的！
+            </div>
+        </div>
+
+        <div class="concept-box ch1">
+            <h3>🥚 莫耳 (Mole)：它就是化學界的「一打」</h3>
+            <div class="story-block">
+                <strong>3個超直白例子：</strong>
+                <ul>
+                    <li><strong>例子1 (一打雞蛋)：</strong>去菜市場買「一打雞蛋」是 12 顆，「一打西瓜」也是 12 顆。西瓜比較重，但「數量」一樣。</li>
+                    <li><strong>例子2 (一令紙)：</strong>你去文具店買「一令」A4紙，老闆會拿 500 張給你。「令」就是一個固定數量的代名詞。</li>
+                    <li><strong>例子3 (一莫耳)：</strong>「莫耳」也是代名詞，代表 $6.02 \times 10^{23}$ 個。所以，1 莫耳的氧氣 和 1 莫耳的氦氣，雖然氣體不同，但**「數量絕對一樣多」**！</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="concept-box ch1">
+            <h3>🥪 係數比 = 莫耳數比：看著食譜做菜</h3>
+            <div class="story-block">
+                <strong>3個超直白例子：</strong>
+                <ul>
+                    <li><strong>例子1 (做三明治)：</strong>食譜寫 <strong>2</strong> 片吐司 + <strong>1</strong> 塊肉 = <strong>1</strong> 個三明治。數字代表「個數」，你絕對不會拿「2 克」的吐司去配「1 克」的肉！</li>
+                    <li><strong>例子2 (組裝腳踏車)：</strong><strong>2</strong> 個輪子 + <strong>1</strong> 個車架 = <strong>1</strong> 台腳踏車。這就是化學式前面的「係數」。</li>
+                    <li><strong>例子3 (搖珍珠奶茶)：</strong><strong>3</strong> 匙珍珠 + <strong>1</strong> 杯奶茶 = <strong>1</strong> 杯珍奶。化學反應式的數字，永遠代表你要放幾個(莫耳數)進去反應。</li>
+                </ul>
+            </div>
+            <div class="warning-block">
+                ⚠️ 破關秘訣：化學式的數字(係數)絕對不等於「幾公克」。算題目時，一定要先除以原子量，換算成「莫耳數(個數)」才能用食譜算。
+            </div>
+        </div>
+    </div>
+
+    <div id="page-ch2" class="page">
+        <h2 style="color: var(--ch2-color);">🔥 第2章：搶氧氣大作戰</h2>
+        
+        <button class="voice-btn" onclick="playVoice('為您朗讀第二章的白話文重點：第一，金屬的活性，其實就是金屬搶氧氣的戰鬥力！戰鬥力越強的金屬，搶到氧氣後結成的痂就越硬，變成非常穩定的氧化物，別人再也搶不走。第二，為什麼要加抗氧化劑，或者在鐵外面鍍一層鋅呢？因為我們是請活性大的金屬來當保鑣！保鑣比較衝動，看到氧氣來了，會犧牲自己先被氧化，結成一層堅固的盔甲，這樣就能完美保護裡面的東西不壞掉了！', this)" style="margin-bottom: 15px; width: 100%; justify-content: center;">
+            🔊 點我聽 AI 講第二章重點
+        </button>
+
+        <div class="concept-box ch2">
+            <h3>⚔️ 活性表：金屬界的戰鬥力排行榜</h3>
+            <div class="story-block">
+                <strong>3個超直白例子：</strong>
+                <ul>
+                    <li><strong>例子1 (搶奪遊戲)：</strong>「活性大」代表戰鬥力高。如果 鉀(戰鬥力超高) 遇到 氧化銅(銅抱著氧氣錢包)，鉀會直接把氧氣搶過來，銅只能乖乖交出氧氣(被還原)。</li>
+                    <li><strong>例子2 (結痂保護)：</strong>活性大的金屬一旦搶到氧氣，就會死死抱住，變成「非常穩定」的氧化物。就像傷口結了很硬的痂，別人再也打不破。</li>
+                    <li><strong>例子3 (找回金屬)：</strong>我們要把地底下的鐵礦(氧化鐵)變成鐵，就要派戰鬥力比鐵高的「碳」去打架，把鐵礦裡的氧氣搶走，鐵就自由了！這叫做冶煉。</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="concept-box ch2">
+            <h3>🛡️ 抗氧化劑與鍍鋅：超級保鑣</h3>
+            <div class="story-block">
+                <strong>3個超直白例子：</strong>
+                <ul>
+                    <li><strong>例子1 (擋子彈的保鑣)：</strong>食物怕被空氣(氧氣子彈)打中壞掉，所以加了維生素E(抗氧化劑)。維生素E活性很大，看到氧氣來了就跳出去擋子彈(犧牲自己被氧化)，食物就安全了。</li>
+                    <li><strong>例子2 (穿上鋅盔甲)：</strong>鐵怕生鏽，我們就在鐵外面穿上一件「鋅」盔甲。因為鋅比較衝動(活性大)，會先跑去跟氧氣打架！</li>
+                    <li><strong>例子3 (結痂防禦)：</strong>鋅跟氧氣打完架後，會結成一層「超堅固的氧化薄膜(痂)」，把裡面的鐵死死包住，空氣再也進不去，鐵就不會生鏽了！</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div id="page-ch3" class="page">
+        <h2 style="color: var(--ch3-color);">⚡ 第3章：水中的導電精靈</h2>
+        
+        <button class="voice-btn" onclick="playVoice('為您朗讀第三章的白話文重點：第一，什麼是電解質？就是丟到水裡會拆解出帶電小傢伙的物質。這些小傢伙在水裡當搬運工，水就能導電了！像鹽巴就是電解質，而糖水只會融化沒有搬運工，所以不導電。第二，最重要的必考題，水溶液的派對AA制！記住，不管水裡拆解出幾顆離子，帶正電的總電量，永遠等於帶負電的總電量，比例絕對是一比一。千萬別被考卷上寫的離子個數相等給騙了喔！', this)" style="margin-bottom: 15px; width: 100%; justify-content: center;">
+            🔊 點我聽 AI 講第三章重點
+        </button>
+
+        <div class="concept-box ch3">
+            <h3>🥷 電解質：水中分身術</h3>
+            <div class="story-block">
+                <strong>3個超直白例子：</strong>
+                <ul>
+                    <li><strong>例子1 (鹽巴搬運工)：</strong>鹽巴(氯化鈉)丟到水裡，會拆解成帶正電的鈉和帶負電的氯。這些帶電的小傢伙在水裡當「搬運工」游來游去，水就能導電了！這就是電解質。</li>
+                    <li><strong>例子2 (孤單的糖水)：</strong>糖丟到水裡只會融化，不會拆解分身，水裡沒有搬運工，所以糖水絕對不導電。</li>
+                    <li><strong>例子3 (異性相吸)：</strong>你把電線插進鹽水裡，帶「負電」的氯離子就像看到帥哥一樣，全部往「正極」跑；帶「正電」的鈉離子則全往「負極」跑。</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="concept-box ch3">
+            <h3>⚖️ 電中性原則：派對 AA 制</h3>
+            <div class="story-block">
+                <strong>3個超直白例子：</strong>
+                <ul>
+                    <li><strong>例子1 (老闆請客)：</strong>1個大老闆付 200元，等於 2個員工各出 100元。老闆跟員工的「人數」不相等(1比2)，但是「總金額」一定相等！</li>
+                    <li><strong>例子2 (拔河比賽)：</strong>左邊有1個超級大力士(拉力200)，右邊有2個普通人(拉力各100)。雖然人數是 1:2，但兩邊的力量總和完全一樣，繩子不會動。</li>
+                    <li><strong>例子3 (水溶液)：</strong>水裡面「正電荷的總電量」永遠等於「負電荷的總電量」。不用管他們有幾個人(離子數)，總電量絕對是 1:1，這樣水才不會把你電死！</li>
+                </ul>
+            </div>
+            <div class="warning-block">
+                ⚠️ 破關秘訣：考試最愛騙你說「正負離子個數相等」，大錯特錯！是「總電量相等」，比例永遠是 1:1。
+            </div>
+        </div>
+    </div>
+
+    <div id="quiz" class="page">
+        <h2>🎯 嚴格模擬測驗 (全38題)</h2>
+        <p style="color: #666; font-size: 0.9em; user-select: text;">這次我在每一題下面都加上了「白話文翻譯」，看不懂題目時先看黃色框框提示！</p>
+        <div id="quiz-container"></div>
+    </div>
+
+</div>
+
+<nav>
+    <button class="nav-btn active-tab" data-target="page-ch1"><span class="icon">🧪</span><span>Ch1. 計量</span></button>
+    <button class="nav-btn" data-target="page-ch2"><span class="icon">🔥</span><span>Ch2. 氧化</span></button>
+    <button class="nav-btn" data-target="page-ch3"><span class="icon">⚡</span><span>Ch3. 電解</span></button>
+    <button class="nav-btn" data-target="quiz"><span class="icon">🎯</span><span>測驗</span></button>
+</nav>
+
+<script>
+    // 統計數據紀錄
+    let stats = JSON.parse(localStorage.getItem('myPhysicStats')) || { loginCount: 0, lastLogin: '這是您的第一次登入！', totalTimeSeconds: 0 };
+    const previousLogin = stats.lastLogin;
+    stats.loginCount += 1;
+    stats.lastLogin = new Date().toLocaleString('zh-TW', { hour12: false });
+    localStorage.setItem('myPhysicStats', JSON.stringify(stats));
+
+    document.getElementById('stat-logins').innerText = stats.loginCount;
+    document.getElementById('stat-last-login').innerText = previousLogin;
+
+    setInterval(() => {
+        stats.totalTimeSeconds += 1;
+        if(stats.totalTimeSeconds % 5 === 0) localStorage.setItem('myPhysicStats', JSON.stringify(stats));
+        let m = Math.floor(stats.totalTimeSeconds / 60);
+        let s = stats.totalTimeSeconds % 60;
+        let h = Math.floor(m / 60);
+        let timeString = `${m} 分 ${s} 秒`;
+        if (h > 0) { timeString = `${h} 小時 ` + timeString; m = m % 60; }
+        document.getElementById('stat-time').innerText = timeString;
+    }, 1000);
+
+    // 38題資料庫
+    const questionDB = [
+        { id: 1, chapter: "Ch1", text: "欲檢驗碳酸氫鈉受熱分解的生成物，下列操作何者正確？", plainQuestion: "小蘇打加熱會跑出『水』和『二氧化碳』。注意陷阱！你要拿『什麼顏色』的試紙來抓水？", options: ["以紅色氯化亞鈷試紙檢驗是否有水", "以藍色石蕊試紙檢驗是否有水", "以澄清石灰水檢驗是否有二氧化碳", "以澄清石灰水檢驗是否有碳酸鈣"], ansIdx: 2, aiReason: "這題有一個超級大陷阱！檢驗水確實要用氯化亞鈷試紙，但必須拿『乾燥的藍色試紙』，遇到水才會變紅色。選項 A 說拿『紅色』去驗，它已經濕了怎麼驗水呢？所以 A 錯！正確答案是 C，用澄清石灰水檢驗二氧化碳。" },
+        { id: 2, chapter: "Ch1", text: "為了驗證質量守恆定律，同學提出實驗設計。試問何種實驗前後測量的質量可能不同？", plainQuestion: "哪一種實驗做完後，東西會飄到空氣中，讓你秤起來以為變輕了？", options: ["密閉錐形瓶實驗", "密閉倒放實驗", "密閉寶特瓶混合", "開放式發泡錠實驗"], ansIdx: 3, aiReason: "發泡錠丟到水裡會冒泡泡(氣體)對吧？如果你沒把蓋子蓋上(開放式)，泡泡飄到空氣中，你放在體重計上秤當然就變輕啦！" },
+        { id: 3, chapter: "Ch1", text: "反應式 3甲 + 乙 → 2丙 + 2丁。已知反應前 甲=50, 乙=80, 丙=0, 丁=0；反應後 甲=4, 乙=20, 丙=36。請問丁生成多少克？", plainQuestion: "算數學囉：用掉的材料總重量，要等於做出來的成品總重量。丁到底有多重？", options: ["88g", "70g", "44g", "18g"], ansIdx: 1, aiReason: "這就是算數學而已。甲用了46克，乙用了60克，材料總共花了106克。做出來的丙有36克，那剩下的重量跑哪去了？當然全變成了丁，所以 106 - 36 = 70克！" },
+        { id: 4, chapter: "Ch1", text: "同樣為 1 莫耳的氧氣 $O_2$ 和氦氣 $He$，則哪一個分子數較多？", plainQuestion: "一樣都是「一打(1莫耳)」的氣體，誰的數量比較多？", options: ["一樣多", "氧氣", "氦氣", "無法比較"], ansIdx: 0, aiReason: "題目都說大家是『1莫耳』了！莫耳就像『一打』，一打雞蛋跟一打鴨蛋，數量絕對一樣多。不要被氧氣有兩個原子騙了，分子數量是一樣的。" },
+        { id: 5, chapter: "Ch1", text: "反應式：$w KClO_3 + x S \\rightarrow y KCl + z SO_2$。若 $y+z=5$，哪兩個物質的係數總和為 4？", plainQuestion: "把左右兩邊的原子數量湊到一樣多，哪兩個代號加起來會等於 4？", options: ["w 和 z", "w 和 y", "x 和 z", "x 和 y"], ansIdx: 1, aiReason: "把左右兩邊的原子數一數，你會發現前面的數字(係數)分別是 2、3、2、3。題目問誰加誰等於4？當然是 w(2) 加上 y(2) 囉。" },
+        { id: 6, chapter: "Ch1", text: "取碳酸鈉粉末 10.6g 與鹽酸反應，另取碳酸鈣粉末 10g 與鹽酸反應。比較兩者消耗的鹽酸與產物總質量？", plainQuestion: "拿「一樣多顆」的碳酸鈉和碳酸鈣去做實驗，消耗掉的鹽酸和做出來的東西會一樣多嗎？", options: ["鹽酸相同，產物相同", "鹽酸不同，產物不同", "鹽酸相同，產物不同", "鹽酸不同，產物相同"], ansIdx: 0, aiReason: "還記得做菜要看莫耳數(個數)嗎？10.6克的碳酸鈉剛好是0.1莫耳；10克的碳酸鈣也剛好是0.1莫耳。既然兩人拿出的『個數』一樣，那做出來的東西、消耗的東西當然全都不變啦！" },
+        { id: 7, chapter: "Ch2", text: "有關碳粉與硫粉燃燒的敘述，何者錯誤？", plainQuestion: "關於燒炭(碳粉)跟燒硫磺(溫泉味)，哪一句話是錯的？", options: ["碳呈橘紅色，硫呈藍紫色", "碳生成二氧化碳，硫生成二氧化硫", "產物溶於水皆呈酸性", "兩者燃燒得到的氣體皆無味"], ansIdx: 3, aiReason: "你有去過陽明山或北投泡溫泉嗎？那個臭臭的味道就是硫磺！所以硫粉燃燒產生的氣體絕對有刺鼻的臭味，不可能無味。" },
+        { id: 8, chapter: "Ch2", text: "金屬製品表面鍍鋅以達到防鏽目的。關於防鏽作用何者正確？", plainQuestion: "為什麼在鐵的外面包一層「鋅」，鐵就不會生鏽了？", options: ["鋅不容易氧化", "鋅層太厚對氧活性太大", "鋅與鐵結合降低活性", "鋅容易氧化形成緻密氧化鋅，可避免內部生鏽"], ansIdx: 3, aiReason: "我們幫鐵穿上『鋅盔甲』。鋅比較衝動(活性大)，會先去跟氧氣打架，打完結了一層很硬的痂(緻密薄膜)，這層痂剛好把裡面的鐵保護得好好的！" },
+        { id: 9, chapter: "Ch2", text: "鎂帶放進二氧化碳中燃燒：$2Mg + CO_2 \\rightarrow 2MgO + C$。下列敘述何者錯誤？", plainQuestion: "鎂把二氧化碳的氧氣搶走了，留下孤單的碳。選項哪句話說錯了？", options: ["反應式如上", "二氧化碳被氧化", "黑色斑點為碳粒", "鎂粉燃燒不宜用二氧化碳滅火器"], ansIdx: 1, aiReason: "你看反應式，二氧化碳的氧氣被鎂給『搶走』了，剩下孤單的碳。失去氧氣的過程叫做『被還原』，才不是被氧化！" },
+        { id: 10, chapter: "Ch2", text: "金屬多以氧化物形式存在，可用碳還原取得。哪位同學的解釋錯誤？", plainQuestion: "我們用碳去搶走金屬礦裡的氧氣(叫做冶煉)。哪一個同學的觀念是錯的？", options: ["等同將礦物分解成金屬和氧，跟小蘇打加熱分解原理一樣", "跟煉鐵的原理相似", "碳得到氧被氧化", "通常能藉由與氧氣置換還原成金屬"], ansIdx: 0, aiReason: "煉鐵是碳跑去把氧氣『搶過來』(氧化還原)；而小蘇打加熱是它自己受不了熱就裂開了(熱分解)。這兩件事的原理完全八竿子打不著。" },
+        { id: 11, chapter: "Ch2", text: "引擎廢氣處理：$NO + NO_2 + 2 NH_3 \\rightarrow 2 N_2 + 3 H_2O$。此反應對氮氧化物的作用是？", plainQuestion: "廢氣裡的 NO 和 NO2 被拔掉氧氣，變成乾淨的 N2。這叫做什麼反應？", options: ["將NO還原成 $N_2$", "將NO氧化成 $NO_2$", "把 $NO_2$ 還原成 NO", "將 $NO_2$ 氧化成 NO"], ansIdx: 0, aiReason: "你看左邊的 NO 跟 NO2 都有帶著氧，到了右邊只剩下 N2，氧都不見了！失去氧就是『被還原』，就這麼簡單。" },
+        { id: 12, chapter: "Ch2", text: "A、B兩金屬與氧化物AO、BO。若BO可提煉B，AO則否，則哪個反應可發生並將 $CO_2$ 還原？", plainQuestion: "碳打得贏 B，但打不贏 A。請問誰最強，可以去欺負二氧化碳？", options: ["2BO + C -> CO2 + 2B", "2AO + C -> CO2 + 2A", "2A + CO2 -> 2AO + C", "2B + CO2 -> 2BO + C"], ansIdx: 2, aiReason: "碳打得贏B，但打不贏A，所以戰鬥力是：A > 碳 > B。既然A比碳強，那A當然可以去欺負二氧化碳，把碳的氧氣搶過來啦！" },
+        { id: 13, chapter: "Ch3", text: "分析化合物X解離出的陰陽離子數目。由圖判斷何者最不可能是化合物X？", plainQuestion: "圖上的陽離子(帶正電)和陰離子(帶負電)數量是 2 比 1。下面哪一個不是 2:1？", options: ["NaCl", "K2SO4", "Na2SO4", "Na2CO3"], ansIdx: 0, aiReason: "圖片裡的線條告訴我們，陽離子跟陰離子的數量是 2 比 1。你看 NaCl (食鹽)，它拆開來是一個鈉配一個氯，1比1，當然最不可能是它！" },
+        { id: 14, chapter: "Ch3", text: "化合物 $X_mY_n$ 溶於水，水溶液中正電荷總電量與負電荷總電量的比為何？", plainQuestion: "水溶液裡面，帶正電的「總電量」跟帶負電的「總電量」比例是多少？", options: ["1 : 2", "1 : 1", "3 : 2", "2 : 3"], ansIdx: 1, aiReason: "記住『派對AA制』！不管水裡有幾顆離子，帶正電的『總電量』一定要等於帶負電的『總電量』，這樣水才不會有靜電把你電死，比例永遠是 1:1。" },
+        { id: 15, chapter: "Ch1", text: "鮮奶油加入色素變色(甲)，鮮奶油酸敗變質(乙)。何者為化學變化？", plainQuestion: "加色素跟臭酸壞掉，哪一個產生了新東西（也就是化學變化）？", options: ["只有後者是化學變化", "兩者都不是化學變化", "只有前者是化學變化", "兩者都是化學變化"], ansIdx: 0, aiReason: "加色素就像把水彩混在一起，還是鮮奶油啊(物理變化)；但鮮奶油臭酸掉，產生了噁心的新味道，有新東西跑出來就是化學變化。" },
+        { id: 16, chapter: "Ch1", text: "碳酸氫銨 $NH_4HCO_3$ 高溫分解，產生的氣體不可能含有下列何者？", plainQuestion: "這個式子裡原本就沒有「氯(Cl)」原子，燒完後不可能跑出什麼氣體？", options: ["HCl", "H2O", "CO2", "NH3"], ansIdx: 0, aiReason: "這就像你拿豬肉去煮，總不可能煮出牛肉湯吧？它原本的化學式裡根本就沒有『氯(Cl)』，燒完怎麼可能跑出 HCl 呢！" },
+        { id: 17, chapter: "Ch1", text: "若某飲料碳足跡為 8 莫耳的二氧化碳，則標示應為多少？", plainQuestion: "1 莫耳的二氧化碳是 44 克。那 8 莫耳是幾克？", options: ["352g", "352mg", "182mg", "182g"], ansIdx: 0, aiReason: "二氧化碳(CO2)的分子量是 44。這代表 1 莫耳有 44 克。那 8 莫耳呢？就拿 8 去乘上 44，答案就是 352 克。" },
+        { id: 18, chapter: "Ch3", text: "Ca(原子序20) 和 Cl(原子序17)。$Ca^{2+}$ 的質子數(w)與 $Cl^{-}$ 的電子數(z)比較？", plainQuestion: "鈣(Ca)沒變，氯(Cl)偷了一個電子。誰的數量比較多？", options: ["w > z", "x > z", "y > w", "x > y"], ansIdx: 0, aiReason: "質子躲在原子核最裡面，數量絕對不會變，所以鈣的質子 w 還是 20。但氯(17)偷了一個電子變成離子，電子數 z 變成 18。20 大於 18！" },
+        { id: 19, chapter: "Ch3", text: "若有 0.4 莫耳的 $MgCl_2$ 完全解離，溶液中的總離子數為多少莫耳？", plainQuestion: "1個 MgCl2 可以拆成 3 個碎片(離子)。那 0.4 莫耳可以拆成幾莫耳的碎片？", options: ["0.4", "0.8", "1.2", "2.4"], ansIdx: 2, aiReason: "你把 MgCl2 拆開，會得到 1 個 Mg 跟 2 個 Cl，總共 3 份。所以 0.4 莫耳丟下去，就會變成 0.4 乘以 3 = 1.2 莫耳的碎片。" },
+        { id: 20, chapter: "Ch3", text: "四位學生對電解質的說明，哪一位最合理？", plainQuestion: "要符合「電解質」的條件，哪一個同學說的最準確？", options: ["可導電的物質都是化合物", "可導電的物質都可以溶於水", "電解質溶於水後，水溶液可導電", "溶液內正負離子個數相等"], ansIdx: 2, aiReason: "電解質的條件就是要『溶於水』而且還要『會導電』。記得不要選D喔，水裡的正負『總電量』會相等，但『個數』不一定相等。" },
+        { id: 21, chapter: "Ch1", text: "銅溶於濃硫酸：$Cu + H_2SO_4 \\rightarrow CuSO_4 + SO_2 + H_2O$ (未平衡)。平衡後係數總和？", plainQuestion: "把左右兩邊原子數量湊一湊，全部前面的數字加起來是多少？", options: ["4", "5", "6", "7"], ansIdx: 3, aiReason: "耐心把左右兩邊的原子數量湊一樣，你會得到 1、2、1、1、2。把它們全部加起來就是 7。" },
+        { id: 22, chapter: "Ch1", text: "2莫耳硫代硫酸鈉 ($Na_2S_2O_3$) 所含硫元素的質量為何？ (S=32)", plainQuestion: "1 個分子裡面有 2 個硫。那 2 莫耳的分子裡面有幾個硫？換算成重量是幾克？", options: ["鈉 46 克", "硫 128 克", "氧 48 克", "氧 16 克"], ansIdx: 1, aiReason: "你看化學式，1個分子裡面包著 2 個硫(S2)。所以 2 莫耳分子裡面，就藏著 4 莫耳的硫。4 乘以硫的重量 32，就是 128 克。" },
+        { id: 23, chapter: "Ch2", text: "免洗筷常添加可使物質發生還原作用且具漂白效果的物質為何？", plainQuestion: "竹筷子泡了什麼東西會變白(被還原)？這是常識題喔。", options: ["二氧化硫", "碳酸鉀", "次氯酸鈉", "臭氧"], ansIdx: 0, aiReason: "這個當作常識記下來！不肖廠商最喜歡用『二氧化硫』來漂白竹筷，它用的原理就是把色素給還原(褪色)掉。" },
+        { id: 24, chapter: "Ch2", text: "金屬的活性觀念表中，「甲」最有可能代表何種性質？", plainQuestion: "金屬的戰鬥力(活性)越強，搶到氧氣後就越「安定」。那它的「氧化活性」會怎樣？", options: ["還原力", "鹼性", "穩定性", "氧化活性"], ansIdx: 3, aiReason: "活性越強的金屬，搶到氧氣後就變得很安定(穩定性高)。既然它已經很安定了，它就不會想再去搶別人的電子了，所以它的『氧化活性』就會變很弱。" },
+        { id: 25, chapter: "Ch2", text: "欲使表格趨勢合理，金屬乙、丙、丁依序可能為何？", plainQuestion: "戰鬥力排行：鋅、鎂、銅。按照從大到小排，順序是什麼？", options: ["Na, Cu, Ag", "Mg, Ag, Cu", "Cu, Zn, Mg", "Zn, Mg, Cu"], ansIdx: 3, aiReason: "背一下口訣：『碳、鋅、鉻、鐵... 氫、銅、汞...』。按照戰鬥力從大排到小，鋅 > 鎂 > 銅 的順序是最合理的選項。" },
+        { id: 26, chapter: "Ch3", text: "氯化鈣與碳酸鈉溶液混合變混濁，產生白色固體。化學式為何？", plainQuestion: "鈣離子遇到碳酸根離子，兩個結合在一起變成白色沉澱物。這是哪個化學式？", options: ["CaCl2+Na2CO3 -> 2NaCl+CO2", "CaCl2+Na2CO3 -> 2NaCl+CaCO3↓", "Ca+Na2CO3 -> Na+CaCO3", "CaCl2+Na2CO3 -> CaO+CO2+NaCl"], ansIdx: 1, aiReason: "它們在水裡交換舞伴啦！鈣離子遇到了碳酸根離子，兩人一拍即合，變成白色的碳酸鈣沉澱(↓)，沉到杯子底下了。" },
+        { id: 27, chapter: "Ch1", text: "鎂完全燃燒生成氧化鎂，哪一條直線是鎂與氧反應的質量關係？", plainQuestion: "燒掉 3 克的鎂，需要配 2 克的氧。如果鎂是 1.5 克，氧要配多少？對應圖上哪條線？", options: ["甲", "乙", "丙", "丁"], ansIdx: 0, aiReason: "鎂的原子量是24，氧是16。反應需要2個鎂配1個氧分子(32)，重量比例大約是 48比32，也就是 3:2。當鎂是 1.5 的時候，氧剛好是 1.0，對應圖上的甲線。" },
+        { id: 28, chapter: "Ch1", text: "0.5 莫耳的 $XO_2$ 含有 7 公克的 X，請查表找出 X 是何種元素？", plainQuestion: "半份(0.5莫耳)是 7 克，那完整的一份(1莫耳的原子量)是 14 克。誰的原子量是 14？", options: ["Li(7)", "N(14)", "Si(28)", "S(32)"], ansIdx: 1, aiReason: "0.5 莫耳有 7 克，那就代表一整份(1 莫耳)是 14 克！1莫耳的重量就是它的原子量，看選項誰是 14？當然是氮(N)囉。" },
+        { id: 29, chapter: "Ch2", text: "胡蘿蔔素、維生素E能減少食物被氧化，原因為何？", plainQuestion: "為什麼加了維生素 E，食物就不會壞掉(被氧化)？維生素 E 做了什麼犧牲？", options: ["不容易與氧結合", "容易失去氧", "容易發生氧化反應", "容易發生還原反應"], ansIdx: 2, aiReason: "它們是食物的超級保鑣！因為它們自己『超容易跟氧氣結合(發生氧化反應)』，所以它們搶先一步把氧氣用光了，食物就安全了。" },
+        { id: 30, chapter: "Ch1", text: "1莫耳的 $C_{20}H_{12}$ 進行完全燃燒反應，何者正確？", plainQuestion: "1 莫耳的這坨東西裡面有 20 個碳。全部燒成二氧化碳(CO2)後，會有幾公克？", options: ["含有 C 原子 20 個", "含有 H 原子 6 莫耳", "完全燃燒可得 12莫耳 H2O", "完全燃燒可得 880公克 CO2"], ansIdx: 3, aiReason: "1莫耳的這坨東西裡面有 20莫耳的碳。燒完後這些碳全變成二氧化碳，所以會有 20莫耳的 CO2。20 乘上 44，剛好是 880 公克！" },
+        { id: 31, chapter: "Ch2", text: "根據 A,B,C,D 氧化物反應表，何者活性最大？", plainQuestion: "誰是戰鬥力最強的老大？(看表格裡誰去搶別人氧氣都成功打勾)", options: ["A", "B", "C", "D"], ansIdx: 3, aiReason: "活性最大就是戰鬥力最強！你看表格裡，D 跑去跟所有人打架都打贏了(發生反應打勾)，代表 D 戰鬥力最高，到處搶別人的氧氣。" },
+        { id: 32, chapter: "Ch2", text: "下列有關金屬燃燒敘述何者錯誤？", plainQuestion: "金屬燒完變成氧化物，如果可以溶在水裡，水一定是什麼性(酸還鹼)？哪句錯了？", options: ["鋅燃燒黃綠色火焰，ZnO難溶", "銅燃燒綠色火焰，CuO難溶", "鈉氧化生成Na2O，溶於水呈鹼性", "鎂燃燒白光，MgO溶於水呈酸性"], ansIdx: 3, aiReason: "記住一個規則：金屬燒完的東西，如果能溶於水，那它泡出來的水一定是『鹼性』的！所以鎂燒完泡水絕對是鹼性，不可能變酸性。" },
+        { id: 33, chapter: "Ch2", text: "鋁熱劑反應：$Fe_2O_3 + 2Al \\rightarrow Al_2O_3 + 2Fe$，何者被還原？", plainQuestion: "反應式裡，誰原本有氧氣，後來被搶走(被還原)了？", options: ["$Fe_2O_3$", "$Al$", "$Al_2O_3$", "$Fe$"], ansIdx: 0, aiReason: "看左邊的反應物！原本有氧氣的氧化鐵($Fe_2O_3$)，到了右邊氧氣被鋁給搶走了變成鐵。失去氧氣的苦主就叫做『被還原』。" },
+        { id: 34, chapter: "Ch3", text: "下列解離反應式何者正確？", plainQuestion: "哪一個拆解的式子，左右兩邊的正負電量剛剛好抵銷(正負一樣多)？", options: ["$CaCl_2 \\rightarrow Ca^{2+} + Cl_2^-$", "$Ca(OH)_2 \\rightarrow Ca^{2+} + OH^-$", "$Na_2SO_4 \\rightarrow Na^+ + SO_4^{2-}$", "$H_2SO_4 \\rightarrow 2H^+ + SO_4^{2-}$"], ansIdx: 3, aiReason: "你要檢查拆開後正負號有沒有平衡。硫酸(D選項)拆開變成 2個帶+1電的氫，和1個帶-2電的硫酸根。正2配負2，剛剛好，完全正確！" },
+        { id: 35, chapter: "Ch3", text: "電解質水溶液接上電源，圖中帶負電的離子(黑球)會向哪方移動？", plainQuestion: "水裡帶負電的傢伙，通電後會往哪個極(電池符號長的還短的)跑？", options: ["同時向甲乙移動", "向甲電極移動", "向乙電極移動", "不會移動"], ansIdx: 2, aiReason: "異性相吸嘛！帶負電的離子看到正極就像看到男神一樣撲過去。電池符號裡面，長的那條線(乙)就是正極，所以往乙跑。" },
+        { id: 36, chapter: "Ch1", text: "甲烷與甲醇燃燒反應，1莫耳甲烷與1莫耳甲醇比較，何者正確？", plainQuestion: "大家都拿 1 莫耳來燒。甲烷(重16)和甲醇(重32)，誰消耗的重量比較少？", options: ["甲烷消耗的質量較甲醇少", "甲烷和甲醇消耗質量相同", "反應一氧氣消耗與反應二相同", "反應一氧氣消耗較反應二少"], ansIdx: 0, aiReason: "大家都是拿 1 莫耳出來燒。甲烷(CH4)比較輕只有 16克，甲醇(CH3OH)比較重有 32克。所以甲烷消耗的重量當然比較少囉。" },
+        { id: 37, chapter: "Ch1", text: "20g XO 反應生成 60g XSO4 和 m克 H2O。已知方程式，求 m 值？", plainQuestion: "算數學囉：半份(0.5莫耳)的 XO 會產生半份的水(H2O)。半份的水是幾克？", options: ["40", "24", "18", "9"], ansIdx: 3, aiReason: "經過一波算式推導，我們會發現X的原子量是24。那XO就是40，20克剛好是半份(0.5莫耳)。照著食譜，水也會產生半份(0.5莫耳)。0.5 乘 18 = 9克。" },
+        { id: 38, chapter: "Ch3", text: "觀察各燒杯中燈泡發亮情形，哪些溶液可使燈泡發光？", plainQuestion: "燈泡會亮代表裡面有「電解質(酸、鹼、鹽)」。哪一杯裡面全是電解質？", options: ["蒸餾水、鹽酸、食鹽水", "鹽酸、NaOH、食鹽水、糖水", "鹽酸、氫氧化鈉水溶液、食鹽水", "鹽酸、NaOH、糖水"], ansIdx: 2, aiReason: "要讓燈泡亮就是要找『電解質』(有水中搬運工)。酸(鹽酸)、鹼(NaOH)、鹽類(食鹽)都是。蒸餾水太純了沒有搬運工，糖水只會融化不導電，都不行！" }
+    ];
+
+    window.onload = function() {
+        renderQuiz();
+        if (window.MathJax) { MathJax.typesetPromise(); }
+    };
+
+    function renderQuiz() {
+        const container = document.getElementById('quiz-container');
+        questionDB.forEach((q, index) => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            
+            let optionsHTML = '';
+            q.options.forEach((opt, optIndex) => {
+                const isCorrect = (optIndex === q.ansIdx);
+                const safeReason = q.aiReason.replace(/'/g, "\\'");
+                const safeChapter = q.chapter.replace(/'/g, "\\'");
+                optionsHTML += `
+                    <div class="quiz-option" onclick="handleQuizClick(this, ${isCorrect}, '${safeReason}', '${safeChapter}')">
+                        <span style="display:inline-block; width:30px; height:30px; line-height:30px; text-align:center; background:#bdc3c7; color:white; border-radius:50%; margin-right:15px; font-weight:bold;">
+                            ${String.fromCharCode(65 + optIndex)}
+                        </span>
+                        <span style="user-select: text;">${opt}</span>
+                    </div>`;
+            });
+
+            card.innerHTML = `
+                <span class="category-tag">第 ${q.id} 題</span>
+                <span class="chapter-tag">${q.chapter}</span>
+                <p style="font-size: 1.1em; user-select: text;"><strong>Q${index + 1}.</strong> ${q.text}</p>
+                
+                <div class="plain-annotation">
+                    <strong>💡 白話文翻譯：</strong><br>
+                    <span style="user-select: text;">${q.plainQuestion}</span>
+                </div>
+
+                ${optionsHTML}
+                
+                <div class="feedback">
+                    <span class="feedback-text"></span><br>
+                    <button class="voice-btn quiz-voice-btn" style="display:none;">🔊 聽我解題</button>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            window.speechSynthesis.cancel(); 
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active-tab'));
+            document.getElementById(this.dataset.target).classList.add('active');
+            this.classList.add('active-tab');
+            window.scrollTo(0,0);
+        });
+    });
+
+    function handleQuizClick(optionDiv, isCorrect, reason, chapter) {
+        const card = optionDiv.closest('.card');
+        const feedback = card.querySelector('.feedback');
+        const feedbackText = card.querySelector('.feedback-text');
+        const voiceBtn = card.querySelector('.quiz-voice-btn');
+
+        card.querySelectorAll('.quiz-option').forEach(opt => {
+            opt.classList.remove('selected-correct', 'selected-wrong');
+        });
+
+        let voiceText = "";
+
+        if (isCorrect) {
+            optionDiv.classList.add('selected-correct');
+            feedback.className = 'feedback correct-bg';
+            feedbackText.innerHTML = `
+                <strong style="color: var(--success); font-size: 1.1em;">✅ 太棒了答對啦！</strong><br><br>
+                <span style="color: #555; user-select: text;"><strong>💡 AI朋友的白話詳解：</strong><br>${reason}</span>`;
+            voiceText = "太棒了答對啦。" + reason;
+        } else {
+            optionDiv.classList.add('selected-wrong');
+            feedback.className = 'feedback wrong-bg';
+            feedbackText.innerHTML = `
+                <strong style="color: var(--warning); font-size: 1.2em;">❌ 唉呀，又掉進考卷的陷阱啦！</strong><br><br>
+                <strong style="color: #555;">📖 快回去看這章的舉例：</strong><span style="color: var(--warning); font-weight: bold;">${chapter}</span><br>
+                <strong style="color: #555;">💡 AI朋友幫你回憶一下：</strong><br><span style="color: var(--warning); font-weight:bold; user-select: text;">${reason}</span>`;
+            voiceText = "唉呀，又掉進考卷的陷阱啦。" + reason;
+        }
+
+        feedback.style.display = 'block';
+        voiceBtn.style.display = 'inline-flex';
+        voiceBtn.onclick = function() { playVoice(voiceText, this); };
+        playVoice(voiceText, voiceBtn);
+    }
+
+    function playVoice(text, btnElement) {
+        if (!('speechSynthesis' in window)) {
+            alert("不好意思，您的手機瀏覽器暫時不支援語音喔！");
+            return;
+        }
+        window.speechSynthesis.cancel();
+        
+        setTimeout(() => {
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'zh-TW';
+            utterance.rate = 1.0;
+            const originalText = btnElement.innerText;
+            btnElement.innerText = "🔊 播放中...";
+            utterance.onend = () => { btnElement.innerText = originalText; };
+            utterance.onerror = () => { btnElement.innerText = originalText; };
+            window.speechSynthesis.speak(utterance);
+        }, 100);
+    }
+</script>
+
+</body>
+</html>
